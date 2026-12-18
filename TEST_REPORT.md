@@ -130,3 +130,20 @@ Not: 360 × 800 ve 844 × 390 boyutlarında ilk otomatik ölçüm, boyut değiş
 - V2'den taşınan kayıtlarda önceki bölümlerin deneme sayıları tutulmadığı için o sorular konu bazlı istatistiğe girmez; raporda bu belirtilir.
 - Yazı tipleri internetten yüklenir; bağlantı yoksa cihazın yazı tipleri kullanılır.
 - Kayıt cihaza ve tarayıcıya özeldir.
+
+## Ek: yağmur sesi (V3.0.1)
+
+Yeni yağmur sesi **dinlenmedi**. Tarayıcıda çevrimdışı işlenip (24 saniye, 48 kHz) sayılarla ölçüldü; ses düzeyi dışındaki ölçümler sesin "ne kadar yağmura benzediğini" değil, yalnızca eski sesten nasıl ayrıldığını gösterir.
+
+| Ölçüm (ana menüdeki yağmur) | Eski | Yeni |
+|---|---|---|
+| Ortalama düzey | −31,7 dBFS | −25,8 dBFS |
+| Tepe düzey | −22,4 dBFS | −9,3 dBFS (kırpılma yok) |
+| Sol–sağ kanal benzerliği | 1,00 (tek kanal) | 0,00 (stereo) |
+| Tizlerde 5 ms'lik güç dalgalanması (damla dokusu) | 0,06 | 0,55 |
+| Saniyeden saniyeye düzey değişimi | 0 dB | yaklaşık 4 dB |
+| En güçlü bölge | 16 kHz (tiz hışırtı) | 2–4 kHz; 250 Hz – 8 kHz arasına yayılmış |
+
+- Döngünün ek yerindeki sıçrama, sesin kendi içindeki olağan sıçramalardan ayırt edilemiyor.
+- Oyunda gerçek ses bağlamıyla denendi: ses açılınca çalışıyor, yedi ortam sesi arasında geçiş anında oluyor, kapatınca bütün ses düğümleri temizleniyor, konsol boş.
+- Yağmur dokusu ses ilk açıldığında bir kez üretilir (test bilgisayarında yaklaşık 0,12 saniye). Yavaş telefonlarda o anda kısa bir takılma olabilir; cihazda denenmedi.

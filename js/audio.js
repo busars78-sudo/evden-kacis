@@ -4,7 +4,7 @@
    Web Audio ya da konuşma sentezi desteklenmiyorsa oyun sessizce çalışmaya devam eder. */
 const AudioManager={
   ctx:null,master:null,sfxG:null,ambG:null,cfg:{sfx:false,music:false,vol:.7,tts:false},
-  ambName:null,ambNodes:[],ambTimers:[],musName:null,musTimer:null,_noise:null,armed:false,
+  ambName:null,ambNodes:[],ambTimers:[],musName:null,musTimer:null,_noise:null,_rain:null,armed:false,
 
   configure(cfg){Object.assign(this.cfg,cfg);if(this.master)this.master.gain.value=this.cfg.vol;this.refresh()},
   /* İlk kullanıcı etkileşiminde çağrılır; ondan önce hiçbir ses bağlamı oluşturulmaz. */
@@ -74,6 +74,53 @@ const AudioManager={
   loopNoise(type,f,g){const c=this.ctx,src=c.createBufferSource(),fl=c.createBiquadFilter(),gn=c.createGain();src.buffer=this.noise();src.loop=true;fl.type=type;fl.frequency.value=f;gn.gain.value=g;src.connect(fl).connect(gn).connect(this.ambG);src.start();this.ambNodes.push(src,gn);return gn},
   hum(f,g,type='sine'){const c=this.ctx,o=c.createOscillator(),gn=c.createGain();o.type=type;o.frequency.value=f;gn.gain.value=g;o.connect(gn).connect(this.ambG);o.start();this.ambNodes.push(o,gn)},
   every(ms,fn){this.ambTimers.push(setInterval(()=>{if(this.ctx&&this.ctx.state==='running')try{fn()}catch(e){}},ms))},
+  /* Sağanak yağmur dokusu. Bir kez üretilir, döngüyle çalınır; özgün sentezdir, kayıt değildir.
+     Zemin: pembe ve beyaz gürültü karışımı. Üstünde binlerce damla: kısa ve parlak küçük damlalar,
+     suya düşüp tınlayan yakın damlalar ve zemine çarpan iri damlaların sıçraması.
+     İki kanal ayrı üretilir; baş ve son birbirine geçişli olduğu için döngü yeri duyulmaz. */
+  rainBuf(){
+    if(this._rain)return this._rain;
+    const sr=this.ctx.sampleRate,SEC=8,N=Math.floor(sr*SEC),F=Math.floor(sr*.08),b=this.ctx.createBuffer(2,N,sr),R=Math.random;
+    let sum=0;
+    for(let ch=0;ch<2;ch++){
+      const d=b.getChannelData(ch),x=new Float32Array(N+F);
+      let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+      for(let i=0;i<N+F;i++){
+        const w=R()*2-1;
+        b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;
+        x[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.085+w*.11;b6=w*.115926;
+      }
+      for(let i=0;i<N;i++){if(i<F){const k=i/F;d[i]=x[i]*Math.sqrt(k)+x[N+i]*Math.sqrt(1-k)}else d[i]=x[i]}
+      for(let n=SEC*460;n--;){
+        const p=Math.floor(R()*N),tau=sr*(.0004+R()*.0022),L=Math.floor(tau*4),q=Math.exp(-1/tau),al=.2+R()*.7;let y=0,e=.045+.38*Math.pow(R(),3);
+        for(let k=0;k<L;k++){y+=al*(R()*2-1-y);d[(p+k)%N]+=y*e;e*=q}
+      }
+      for(let n=SEC*145;n--;){
+        const p=Math.floor(R()*N),tau=sr*(.002+R()*.006),L=Math.floor(tau*4),q=Math.exp(-1/tau),f=2*Math.PI*(700+R()*3000)/sr,gl=R()*.35/L;let ph=0,e=.035+.68*Math.pow(R(),4);
+        for(let k=0;k<L;k++){ph+=f*(1+gl*k);d[(p+k)%N]+=Math.sin(ph)*e*Math.min(1,k/8);e*=q}
+      }
+      for(let n=SEC*24;n--;){
+        const p=Math.floor(R()*N),tau=sr*(.008+R()*.014),L=Math.floor(tau*4),q=Math.exp(-1/tau),al=.15+R()*.35;let lp=0,e=.11+.55*R()*R();
+        for(let k=0;k<L;k++){const w=R()*2-1;lp+=al*(w-lp);d[(p+k)%N]+=(w-lp)*e*Math.min(1,k/90);e*=q}
+      }
+      for(let i=0;i<N;i++)sum+=d[i]*d[i];
+    }
+    const s=.2/Math.sqrt(sum/(2*N));
+    for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<N;i++)d[i]=Math.tanh(d[i]*s)}
+    return this._rain=b;
+  },
+  /* Yağmur: aynı dokunun iki katmanı farklı hızda çalar (tekrar duyulmaz), süzgeçler sesi biçimlendirir,
+     iki yavaş salınım şiddeti hafifçe dalgalandırır. lp düşükse ses içeriden, duvarın ardından duyulur gibi boğuklaşır. */
+  rain(level,lp=8000){
+    const c=this.ctx,hp=c.createBiquadFilter(),pk=c.createBiquadFilter(),lo=c.createBiquadFilter(),out=c.createGain();
+    hp.type='highpass';hp.frequency.value=150;hp.Q.value=.5;
+    pk.type='peaking';pk.frequency.value=2600;pk.Q.value=.7;pk.gain.value=lp>4000?2:0;
+    lo.type='lowpass';lo.frequency.value=lp;lo.Q.value=.5;out.gain.value=level;
+    hp.connect(pk).connect(lo).connect(out).connect(this.ambG);
+    [[1,0,1],[.88,3.1,.8]].forEach(([rate,off,g])=>{const s=c.createBufferSource(),gn=c.createGain();s.buffer=this.rainBuf();s.loop=true;s.playbackRate.value=rate;gn.gain.value=g;s.connect(gn).connect(hp);s.start(0,off);this.ambNodes.push(s,gn)});
+    [[.071,.13],[.113,.08]].forEach(([f,dp])=>{const l=c.createOscillator(),lg=c.createGain();l.frequency.value=f;lg.gain.value=level*dp;l.connect(lg).connect(out.gain);l.start();this.ambNodes.push(l,lg)});
+    this.ambNodes.push(hp,pk,lo,out);
+  },
   ambient(name){
     this.ambName=name;this.stopAmb();
     if(!this.cfg.music||!name||!this.unlock())return;
@@ -81,12 +128,12 @@ const AudioManager={
       const tick=()=>this.burst(this.ambG,.03,{f:3000,type:'highpass',g:.02});
       const wind=()=>{const g=this.loopNoise('lowpass',380,.02);this.every(2600,()=>{const t=this.ctx.currentTime;g.gain.linearRampToValueAtTime(.012+Math.random()*.03,t+2.4)})};
       ({
-        storm:()=>{this.loopNoise('highpass',1400,.045);wind()},
-        rainlight:()=>{this.loopNoise('highpass',1800,.02);wind()},
-        indoor:()=>{this.loopNoise('lowpass',650,.03);this.every(1000,tick)},
-        room0:()=>{this.loopNoise('lowpass',650,.028);this.hum(55,.02);this.hum(110,.006)},
-        room1:()=>{this.loopNoise('lowpass',650,.028);this.every(1000,tick)},
-        room2:()=>{this.loopNoise('lowpass',650,.024);this.hum(180,.004,'triangle');this.loopNoise('bandpass',2400,.004)},
+        storm:()=>{this.rain(.22);wind()},
+        rainlight:()=>{this.rain(.1);wind()},
+        indoor:()=>{this.rain(.1,1100);this.every(1000,tick)},
+        room0:()=>{this.rain(.085,1100);this.hum(55,.02);this.hum(110,.006)},
+        room1:()=>{this.rain(.085,1100);this.every(1000,tick)},
+        room2:()=>{this.rain(.075,1100);this.hum(180,.004,'triangle');this.loopNoise('bandpass',2400,.004)},
         morning:()=>{this.every(1300,()=>{const f=2200+Math.random()*1400;this.tone(this.ambG,f,.12,{to:f*1.25,g:.03});if(Math.random()>.5)this.tone(this.ambG,f*1.1,.1,{to:f*1.3,g:.025,at:.16})})}
       }[name]||(()=>{}))();
     }catch(e){}
