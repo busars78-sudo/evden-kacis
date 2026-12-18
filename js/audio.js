@@ -110,12 +110,12 @@ const AudioManager={
     return this._rain=b;
   },
   /* Yağmur: aynı dokunun iki katmanı farklı hızda çalar (tekrar duyulmaz), süzgeçler sesi biçimlendirir,
-     iki yavaş salınım şiddeti hafifçe dalgalandırır. lp düşükse ses içeriden, duvarın ardından duyulur gibi boğuklaşır. */
-  rain(level,lp=8000){
+     iki yavaş salınım şiddeti hafifçe dalgalandırır. Yalnızca ev dışındaki sahnelerde çalar. */
+  rain(level){
     const c=this.ctx,hp=c.createBiquadFilter(),pk=c.createBiquadFilter(),lo=c.createBiquadFilter(),out=c.createGain();
     hp.type='highpass';hp.frequency.value=150;hp.Q.value=.5;
-    pk.type='peaking';pk.frequency.value=2600;pk.Q.value=.7;pk.gain.value=lp>4000?2:0;
-    lo.type='lowpass';lo.frequency.value=lp;lo.Q.value=.5;out.gain.value=level;
+    pk.type='peaking';pk.frequency.value=2600;pk.Q.value=.7;pk.gain.value=2;
+    lo.type='lowpass';lo.frequency.value=8000;lo.Q.value=.5;out.gain.value=level;
     hp.connect(pk).connect(lo).connect(out).connect(this.ambG);
     [[1,0,1],[.88,3.1,.8]].forEach(([rate,off,g])=>{const s=c.createBufferSource(),gn=c.createGain();s.buffer=this.rainBuf();s.loop=true;s.playbackRate.value=rate;gn.gain.value=g;s.connect(gn).connect(hp);s.start(0,off);this.ambNodes.push(s,gn)});
     [[.071,.13],[.113,.08]].forEach(([f,dp])=>{const l=c.createOscillator(),lg=c.createGain();l.frequency.value=f;lg.gain.value=level*dp;l.connect(lg).connect(out.gain);l.start();this.ambNodes.push(l,lg)});
@@ -127,13 +127,14 @@ const AudioManager={
     try{
       const tick=()=>this.burst(this.ambG,.03,{f:3000,type:'highpass',g:.02});
       const wind=()=>{const g=this.loopNoise('lowpass',380,.02);this.every(2600,()=>{const t=this.ctx.currentTime;g.gain.linearRampToValueAtTime(.012+Math.random()*.03,t+2.4)})};
+      /* Yağmur yalnızca dışarıda duyulur (menü, açılış, evden çıkış). Evin içinde her odanın kendi hafif sesi vardır. */
       ({
         storm:()=>{this.rain(.22);wind()},
         rainlight:()=>{this.rain(.1);wind()},
-        indoor:()=>{this.rain(.1,1100);this.every(1000,tick)},
-        room0:()=>{this.rain(.085,1100);this.hum(55,.02);this.hum(110,.006)},
-        room1:()=>{this.rain(.085,1100);this.every(1000,tick)},
-        room2:()=>{this.rain(.075,1100);this.hum(180,.004,'triangle');this.loopNoise('bandpass',2400,.004)},
+        indoor:()=>{this.loopNoise('lowpass',650,.03);this.every(1000,tick)},
+        room0:()=>{this.loopNoise('lowpass',650,.028);this.hum(55,.02);this.hum(110,.006)},
+        room1:()=>{this.loopNoise('lowpass',650,.028);this.every(1000,tick)},
+        room2:()=>{this.loopNoise('lowpass',650,.024);this.hum(180,.004,'triangle');this.loopNoise('bandpass',2400,.004)},
         morning:()=>{this.every(1300,()=>{const f=2200+Math.random()*1400;this.tone(this.ambG,f,.12,{to:f*1.25,g:.03});if(Math.random()>.5)this.tone(this.ambG,f*1.1,.1,{to:f*1.3,g:.025,at:.16})})}
       }[name]||(()=>{}))();
     }catch(e){}
