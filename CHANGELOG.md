@@ -1,5 +1,15 @@
 # Sürüm notları
 
+## [3.0.1] — 2026-12-18 · Sağanak yağmur sesi ve ana menü
+
+### Değişti
+- Yağmur sesi yeniden yazıldı. Eski ses düz, tek kanallı bir hışırtıydı. Yenisi yoğun bir sağanak: gürültü zemininin üstünde binlerce küçük damla, suya düşen yakın damlalar ve zemine çarpan iri damlaların sıçraması.
+- Ses artık stereo, şiddeti yavaşça dalgalanıyor ve iki katman farklı hızda çaldığı için tekrar ettiği duyulmuyor.
+- Odalarda aynı yağmur, duvarın ardından geliyormuş gibi boğuk duyulur.
+- Ses yine tarayıcıda üretilir; ses dosyası ve başkasına ait kayıt yoktur.
+- Ana menüde öne çıkan düğme oyunun durumuna göre seçilir. Yarım kalmış oyun varsa **Devam Et** sarı ve üsttedir. İlk açılışta ve oyun bittiğinde **Yeni Macera** sarı ve üsttedir.
+- Biten oyunun raporuna menüdeki **Macera Raporu** düğmesinden ulaşılır. Önceki sürümden kalan kayıt, devam edilene kadar ikinci sırada "Önceki sürüm kaydı" olarak görünür.
+
 ## [3.0.0] — 2026-12-18 · Kayıp Profesörün Sırrı
 
 ### Eklendi
