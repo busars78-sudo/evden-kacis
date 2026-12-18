@@ -1,5 +1,11 @@
 # Sürüm notları
 
+## [3.0.2] — 2026-12-18 · Yağmur yalnızca dışarıda
+
+### Değişti
+- Yağmur sesi yalnızca ev dışındaki sahnelerde çalar: ana menü, açılış hikâyesi ve evden çıkış.
+- Eve girildiği andan itibaren yağmur kesilir; odalarda önceki hafif oda sesleri ve oyun müziği çalar.
+
 ## [3.0.1] — 2026-12-18 · Sağanak yağmur sesi ve ana menü
 
 ### Değişti

@@ -131,6 +131,20 @@ Not: 360 × 800 ve 844 × 390 boyutlarında ilk otomatik ölçüm, boyut değiş
 - Yazı tipleri internetten yüklenir; bağlantı yoksa cihazın yazı tipleri kullanılır.
 - Kayıt cihaza ve tarayıcıya özeldir.
 
+## Ek: yağmurun çaldığı yerler (V3.0.2)
+
+Yedi ortam sesi çevrimdışı işlenip yağmur dokusunu kullanıp kullanmadığına bakıldı; oyun akışında hangi sesin başladığı kaydedildi.
+
+| Yer | Ortam sesi | Yağmur |
+|---|---|---|
+| Ana menü, açılış hikâyesi (ev dışı) | `storm` | Var |
+| Evden çıkış sonu ve o sonun raporu | `rainlight` | Var |
+| Giriş holü, çıkış kapısı, gizli laboratuvar | `indoor` | Yok |
+| Mutfak, oturma odası, çalışma odası | `room0`–`room2` | Yok |
+| Sabah (profesörü kurtarma sonu) | `morning` | Yok |
+
+Ev içi seslerinin düzeyi V3.0 ile aynı ölçüldü (giriş holü −48 dBFS, mutfak −36 dBFS). Akış kaydı: menü → yağmur, açılışın üç sahnesi → yağmur, hole girince → ev içi sesi, mutfak → oda sesi; oyun müziği çalmaya devam ediyor. Sesler dinlenmedi.
+
 ## Ek: ana menü düğmeleri (V3.0.1)
 
 Tarayıcıda dört durum denendi (1024 × 768, 390 × 844 ve 360 × 800):
