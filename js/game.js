@@ -185,13 +185,15 @@ const SURF={};
 const whereText=sv=>sv.stage==='room'?`Bölüm ${sv.level+1}: ${ROOMS[sv.level].short}`:sv.stage.startsWith('intro')?'Açılış hikâyesi':sv.stage==='door'?'Çıkış kapısı':sv.stage==='final'?'Gizli laboratuvar':'Macera raporu';
 function showMenu(){
   if(StoryManager.ui)return;
-  const sv=SaveManager.load();
-  $('contBtn').hidden=!sv;
-  if(sv)$('contBtn').innerHTML=`${ic('play')}<span>Devam Et<small>${esc(sv.name)} · ${whereText(sv)}</small></span>`;
-  $('newBtn').className=sv?'btn big soft':'btn big gold';
+  /* Yarım kalmış oyun varsa "Devam Et" sarı ve üsttedir; yoksa (ilk açılış, bitmiş oyun) "Yeni Macera". */
+  const sv=SaveManager.load(),half=SaveManager.inProgress(sv),cont=$('contBtn'),nw=$('newBtn'),first=half?cont:nw,done=!!sv&&sv.stage==='report';
+  cont.hidden=!sv;
+  if(sv)cont.innerHTML=`${ic(done?'trophy':'play')}<span>${done?'Macera Raporu':'Devam Et'}<small>${done?esc(sv.name)+' · tamamlandı':half?esc(sv.name)+' · '+whereText(sv):'Önceki sürüm kaydı · '+whereText(sv)}</small></span>`;
+  cont.className='btn big '+(half?'gold':'soft');nw.className='btn big '+(half?'soft':'gold');
+  first.parentNode.prepend(first);first.after(half?nw:cont);
   document.documentElement.dataset.room='0';
   show('menu');AudioManager.ambient('storm');AudioManager.music('calm');
-  (sv?$('contBtn'):$('newBtn')).focus({preventScroll:true});
+  first.focus({preventScroll:true});
 }
 function askName(){
   const sv=SaveManager.load();$('nameIn').value=sv&&sv.name!=='Dedektif'?sv.name:'';

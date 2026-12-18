@@ -107,6 +107,9 @@ for(const lv of[0,1,2])for(const ph of['play','cleared','door','done']){
 ok(SM.fromV2({phase:'play',level:5})===null&&SM.fromV2(null)===null&&SM.fromV2({phase:'x',level:0,ns:[1,2,3,4,5],solved:[],att:[],code:[]})===null,'bozuk V2 kayıtları reddedilmeli');
 mem['evden-kacis-v2']=JSON.stringify(v2('play',1));delete mem['evden-kacis-v3'];
 const loaded=SM.load();ok(loaded&&loaded.level===1&&!!mem['evden-kacis-v3']&&!!mem['evden-kacis-v2'],'load(): V2 kaydı V3 olarak yazılmalı, eski kayıt silinmemeli');
+ok(!SM.inProgress(null)&&SM.inProgress(f)&&SM.inProgress({...f,stage:'room'})&&SM.inProgress({...f,stage:'end-a'}),'yarım oyun: başlanmış ve bitmemiş kayıt');
+ok(!SM.inProgress({...f,stage:'report'}),'bitmiş oyun yarım sayılmamalı');
+ok(loaded&&!SM.inProgress(loaded)&&SM.inProgress({...loaded,playMs:12000}),'eski sürüm kaydı, devam edilene kadar yarım sayılmamalı');
 
 // 7) ProgressManager ve AchievementManager
 const PM=g('ProgressManager'),AM=g('AchievementManager');

@@ -50,6 +50,9 @@ const SaveManager={
     if(ch===2&&o.R[2].solved[1])o.inv.push('map');
     return SaveManager.valid(o)?o:null;
   },
+  /* Yarım kalmış oyun: bu sürümde başlanmış ve raporla bitmemiş kayıt. Bitmiş oyun ile eski sürümden taşınıp
+     henüz devam edilmemiş kayıt yarım sayılmaz; ana menüde "Yeni Macera" öne geçer. */
+  inProgress(d){return !!d&&d.stage!=='report'&&!(d.legacy&&!d.playMs)},
   load(){
     const d=store.get(KEY3);if(SaveManager.valid(d))return d;
     for(const k of[KEY2,KEY1]){const o=SaveManager.fromV2(store.get(k));if(o){store.set(KEY3,o);return o}}

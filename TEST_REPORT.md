@@ -131,6 +131,19 @@ Not: 360 × 800 ve 844 × 390 boyutlarında ilk otomatik ölçüm, boyut değiş
 - Yazı tipleri internetten yüklenir; bağlantı yoksa cihazın yazı tipleri kullanılır.
 - Kayıt cihaza ve tarayıcıya özeldir.
 
+## Ek: ana menü düğmeleri (V3.0.1)
+
+Tarayıcıda dört durum denendi (1024 × 768, 390 × 844 ve 360 × 800):
+
+| Durum | Üstte ve sarı | Altta |
+|---|---|---|
+| Kayıt yok (ilk açılış) | Yeni Macera | — |
+| Yarım kalmış oyun | Devam Et | Yeni Macera |
+| Bitmiş oyun | Yeni Macera | Macera Raporu |
+| Önceki sürümden kalan, devam edilmemiş kayıt | Yeni Macera | Devam Et (Önceki sürüm kaydı) |
+
+Önceki sürüm kaydıyla devam edilip oynandıktan sonra menüde Devam Et öne geçiyor. Klavye odağı her durumda üstteki düğmeye geliyor. Macera Raporu düğmesi raporu açıyor.
+
 ## Ek: yağmur sesi (V3.0.1)
 
 Yeni yağmur sesi **dinlenmedi**. Tarayıcıda çevrimdışı işlenip (24 saniye, 48 kHz) sayılarla ölçüldü; ses düzeyi dışındaki ölçümler sesin "ne kadar yağmura benzediğini" değil, yalnızca eski sesten nasıl ayrıldığını gösterir.
