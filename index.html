@@ -3,37 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Evden Kaçış v2</title>
-<meta name="claude:search" content="7. sınıf oran ve orantı konusu için 2.5D çizimli bir kaçış odası macera oyunu. Oyuncu iki katlı bir evin mutfağında, oturma odasında ve çalışma odasında eşyalara dokunup oran, doğru orantı ve ters orantı sorularını çözer, şifre rakamlarıyla tuş takımlı kasaları açar, üç altın anahtarla çıkış kapısını açar. Mint, gökyüzü mavisi, lavanta ve bal sarısı pastel renklerle tasarlanmış sıcak bir eğitsel oyun; escape room, bulmaca oyunu veya matematik macerası olarak da bilinir.">
+<title>Evden Kaçış: Kayıp Profesörün Sırrı</title>
+<meta name="description" content="7. sınıf oran ve orantı konusu için hikâye tabanlı bir matematik macerası. Kayıp Profesör Atlas'ın evinde üç odayı keşfet, on beş görevi çöz, üç güvenlik anahtarını topla ve profesörü kurtar.">
+<meta name="theme-color" content="#141F35">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/story.css">
 </head>
 <body>
 <svg id="sprite" aria-hidden="true" focusable="false"></svg>
-<noscript><p style="padding:24px">Bu oyunu oynamak için tarayıcında JavaScript açık olmalı.</p></noscript>
+<noscript><p style="padding:24px;color:#fff">Bu oyunu oynamak için tarayıcında JavaScript açık olmalı.</p></noscript>
 
-<!-- MAIN MENU -->
+<!-- ANA MENÜ -->
 <section class="menu" id="menu" aria-labelledby="mTitle">
-  <svg class="menu-art" id="menuArt" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
+  <svg class="menu-art zoom" id="menuArt" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
+  <div class="rain" aria-hidden="true"></div>
   <div class="menu-card">
-    <span class="badge">7. sınıf · Oran ve Orantı</span>
+    <span class="badge">7. sınıf · Oran ve Orantı · V3.0</span>
     <h1 class="logo" id="mTitle"><svg viewBox="0 0 60 30" aria-hidden="true"><use href="#k-gold"/></svg><span>EVDEN KAÇIŞ</span></h1>
-    <p class="sub">Orantının Şifresi</p>
-    <p class="story">“Gizemli bir evdesin! Bu evin kapıları matematiksel şifrelerle kilitlenmiş. Odalardaki eşyaları keşfet, oran ve orantı sorularını çöz, gizli şifreleri bul ve üç anahtarı toplayarak evden çık!”</p>
+    <p class="sub">KAYIP PROFESÖRÜN SIRRI</p>
+    <p class="story">“Üç anahtar, on beş görev ve çözülmeyi bekleyen bir sır...”</p>
     <div class="mbtns">
-      <button class="btn big" id="contBtn" hidden></button>
+      <button class="btn big gold" id="contBtn" hidden></button>
       <button class="btn big" id="newBtn"></button>
-      <div class="mrow">
+      <div class="mgrid">
         <button class="btn soft" id="mHelp"></button>
-        <button class="btn soft" id="mSound" aria-pressed="false"></button>
+        <button class="btn soft" id="mOut"></button>
+        <button class="btn soft" id="mAch"></button>
+        <button class="btn soft" id="mSet"></button>
       </div>
     </div>
   </div>
 </section>
 
-<!-- GAME -->
+<!-- SİNEMATİK HİKÂYE SAHNESİ -->
+<section class="cine" id="cine" hidden aria-label="Hikâye sahnesi">
+  <div class="cine-art" id="cineArt"></div>
+  <div class="rain" id="cineRain" aria-hidden="true"></div>
+  <button class="btn soft skip" id="cineSkip"></button>
+  <div class="cine-ui sbox" id="cineUi"></div>
+</section>
+
+<!-- OYUN -->
 <main class="game" id="game" hidden>
   <header class="hud" id="hud">
     <div class="brand"><svg viewBox="0 0 60 30" aria-hidden="true"><use href="#k-gold"/></svg><span>Evden Kaçış</span></div>
@@ -43,11 +56,13 @@
       <span class="st" id="hTasks"></span>
       <span class="hkeys" id="hKeys" role="img"></span>
     </div>
-    <div class="tools">
+    <nav class="tools" aria-label="Oyun menüsü">
+      <button class="ibtn" id="tJournal" aria-label="Dedektif günlüğü" title="Dedektif günlüğü"></button>
+      <button class="ibtn" id="tBag" aria-label="Envanter" title="Envanter"></button>
       <button class="ibtn" id="tHelp" aria-label="Nasıl oynanır?" title="Nasıl oynanır?"></button>
       <button class="ibtn" id="tSet" aria-label="Ayarlar" title="Ayarlar"></button>
       <button class="ibtn" id="tHome" aria-label="Ana menü" title="Ana menü"></button>
-    </div>
+    </nav>
   </header>
   <nav class="map" id="map" aria-label="Ev haritası ve ilerleme">
     <ol class="path" id="path"></ol>
@@ -60,30 +75,37 @@
         <div class="hots" id="hots"></div>
       </div>
     </div>
-    <aside class="side" id="side" aria-label="Görevler ve kasa">
+    <aside class="side" id="side" aria-label="Görevler, kasa ve envanter">
       <section class="panel" id="taskPanel"></section>
       <section class="panel vault" id="vault"></section>
+      <section class="panel" id="invPanel"></section>
     </aside>
   </div>
   <p class="sr" id="live" aria-live="polite"></p>
 </main>
 
-<!-- RESULT -->
+<!-- OYUN SONU RAPORU -->
 <section class="result" id="result" hidden aria-labelledby="rTitle">
   <svg class="menu-art" id="resultArt" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-  <div class="rcard">
-    <svg class="trophy" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#FFF2CD"/><path d="M28 20h28v14a14 14 0 0 1-28 0z" fill="#FFD779"/><path d="M42 20h14v14a14 14 0 0 1-14 14z" fill="#F0C45C"/><path d="M28 24h-7a8 8 0 0 0 8 10M56 24h7a8 8 0 0 1-8 10" stroke="#E2B04E" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="38" y="47" width="8" height="10" fill="#E2B04E"/><rect x="30" y="56" width="24" height="8" rx="3" fill="#397F76"/><path d="M42 26l2.4 4.8 5.3.8-3.9 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2-3.9-3.7 5.3-.8z" fill="#fff"/></svg>
-    <h1 id="rTitle">TEBRİKLER, EVDEN KAÇTIN!</h1>
-    <span class="rank" id="rRank"></span>
-    <div class="tiles" id="rTiles"></div>
-    <h2 style="font-size:20px;text-align:left;margin:4px 0 10px">Tamamladığın öğrenme hedefleri</h2>
-    <ul class="goals" id="rGoals"></ul>
-    <div class="dacts"><button class="btn big" id="rAgain"></button><button class="btn big soft" id="rMenu"></button></div>
-  </div>
+  <div class="rcard" id="rCard"></div>
 </section>
-<div class="confetti" id="confetti" aria-hidden="true"></div>
 
-<!-- QUESTION CARD -->
+<!-- BAŞARI BELGESİ -->
+<section class="certwrap" id="cert" hidden aria-label="Başarı belgesi">
+  <div class="cert-tools"><button class="btn gold" id="certPrint"></button><button class="btn soft" id="certClose"></button></div>
+  <div class="certpage" id="certPage"></div>
+</section>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+<div class="toasts" id="toasts" popover="manual"></div>
+
+<!-- HİKÂYE / DİYALOG PENCERESİ -->
+<dialog id="stDlg" class="storydlg" aria-label="Hikâye">
+  <button class="btn soft skip" id="stSkip"></button>
+  <div class="sbox" id="stBox"></div>
+</dialog>
+
+<!-- SORU KARTI -->
 <dialog id="qDlg" aria-labelledby="qTitle">
   <div class="qhead">
     <div class="qart" id="qArt"></div>
@@ -91,16 +113,18 @@
     <button class="ibtn" id="qX" aria-label="Kapat" style="align-self:start"></button>
   </div>
   <div class="qbody">
+    <div class="qcode" id="qCode" hidden></div>
+    <p class="qstory" id="qStory"></p>
     <p class="qtext" id="qText"></p>
     <div id="qFig"></div>
     <form id="qForm" novalidate>
-      <label class="anslbl" for="qAns" id="qLbl">Cevabın</label>
+      <label class="anslbl" for="qAns">Cevabın</label>
       <div class="ansrow">
-        <input class="ans" id="qAns" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        <input class="ans" id="qAns" placeholder="Cevabını yaz..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
         <button class="btn" id="qCheck" type="submit">Kontrol et</button>
       </div>
     </form>
-    <div class="fb hint" id="qHint" hidden></div>
+    <div id="qHints"></div>
     <div class="fb" id="qFb" role="status" aria-live="polite" hidden></div>
     <div class="qacts">
       <button class="btn gold" id="qHintBtn" type="button"></button>
@@ -110,7 +134,7 @@
   </div>
 </dialog>
 
-<!-- SAFE -->
+<!-- KASA -->
 <dialog id="sDlg" aria-labelledby="sTitle" style="width:min(94vw,600px)">
   <div class="dpad">
     <div class="dtop"><h2 id="sTitle">Şifreli kasa</h2><button class="ibtn" id="sX" aria-label="Kapat"></button></div>
@@ -135,54 +159,112 @@
   </div>
 </dialog>
 
-<!-- ROOM CLEARED -->
-<dialog id="cDlg" aria-labelledby="cTitle" style="width:min(94vw,500px)">
-  <div class="dpad clear">
-    <svg class="art" id="cArt" viewBox="0 0 150 150" aria-hidden="true"></svg>
-    <h2 id="cTitle"></h2>
-    <ul class="ticks" id="cTicks"></ul>
-    <button class="btn big wide" id="cNext"></button>
+<!-- DEDEKTİF GÜNLÜĞÜ -->
+<dialog id="jDlg" class="journal" aria-labelledby="jTitle">
+  <div class="jcover">
+    <div class="dtop"><h2 id="jTitle">Dedektif Günlüğü</h2><button class="ibtn" id="jX" aria-label="Kapat"></button></div>
+    <div class="jtabs" id="jTabs" role="tablist" aria-label="Günlük bölümleri"></div>
+    <div class="jpage" id="jBody" role="tabpanel" tabindex="0"></div>
   </div>
 </dialog>
 
-<!-- HELP -->
-<dialog id="hDlg" aria-labelledby="hTitle" style="width:min(94vw,600px)">
+<!-- ENVANTER -->
+<dialog id="invDlg" aria-labelledby="invTitle" style="width:min(94vw,640px)">
+  <div class="dpad">
+    <div class="dtop"><h2 id="invTitle">Envanter</h2><button class="ibtn" id="invX" aria-label="Kapat"></button></div>
+    <div id="invBody"></div>
+  </div>
+</dialog>
+
+<!-- NESNE / BİLGİ PENCERESİ -->
+<dialog id="infoDlg" aria-labelledby="iTitle" style="width:min(94vw,520px)">
+  <div class="dpad info">
+    <div class="dtop"><h2 id="iTitle"></h2><button class="ibtn" id="iX" aria-label="Kapat"></button></div>
+    <div class="iart" id="iArt"></div>
+    <p class="small" id="iNote"></p>
+    <div id="iText"></div>
+    <div class="dacts"><button class="btn" id="iOk">Tamam</button></div>
+  </div>
+</dialog>
+
+<!-- NASIL OYNANIR -->
+<dialog id="hDlg" aria-labelledby="hTitle" style="width:min(94vw,620px)">
   <div class="dpad">
     <div class="dtop"><h2 id="hTitle">Nasıl oynanır?</h2><button class="ibtn" id="hX" aria-label="Kapat"></button></div>
     <ol class="steps">
-      <li><span class="si">1</span><span>Odadaki numaralı eşyalara dokun. Her eşyada bir matematik görevi var. Sağdaki ya da alttaki görev listesini de kullanabilirsin.</span></li>
-      <li><span class="si">2</span><span>Soruyu çöz, cevabını yaz ve <b>Kontrol et</b>’e bas. Oranları <b>2/3</b> ya da <b>2:3</b> biçiminde yaz. Sayılarda birim yazmana gerek yok.</span></li>
-      <li><span class="si">3</span><span>Her doğru cevap bir şifre rakamı kazandırır. Rakamlar şifre defterinde eşya numarası sırasıyla durur.</span></li>
-      <li><span class="si">4</span><span>Beş rakam tamamlanınca kasayı aç ve altın anahtarı al.</span></li>
-      <li><span class="si">5</span><span>Üç odanın anahtarlarını topla ve çıkış kapısını aç!</span></li>
+      <li><span class="si">1</span><span>Hikâyeyi izle. Metne ya da <b>Devam et</b> düğmesine dokunarak ilerle; istersen <b>Hikâyeyi geç</b>.</span></li>
+      <li><span class="si">2</span><span>Odadaki numaralı eşyalara dokun. Her eşyada profesörün bıraktığı bir kilit ve bir matematik görevi var.</span></li>
+      <li><span class="si">3</span><span>Cevabını yaz ve <b>Kontrol et</b>’e bas. Oranları kesir çizgisiyle ya da iki noktayla yazabilirsin; sayılarda birim gerekmez.</span></li>
+      <li><span class="si">4</span><span>Her doğru cevap bir şifre rakamı kazandırır. Beş rakam tamamlanınca kasayı aç ve güvenlik anahtarını al.</span></li>
+      <li><span class="si">5</span><span>Odalarda gizli nesneler de var. Bulmak zorunda değilsin ama hikâyenin ayrıntılarını onlar anlatır.</span></li>
+      <li><span class="si">6</span><span>Üç anahtarı topla, çıkış kapısına git ve kararını ver: evden kaç ya da profesörü kurtar!</span></li>
     </ol>
-    <p class="note"><b>Puan:</b> İlk denemede doğru cevap 10, sonraki denemelerde 5 puan. En fazla 150 puan toplayabilirsin. İpucu almak puanını düşürmez.</p>
-    <p class="note"><b>Acele yok:</b> Süre sınırı yok. Oyun her adımda kaydedilir, kaldığın yerden devam edebilirsin.</p>
+    <p class="note"><b>Puan:</b> İlk denemede doğru cevap 10, sonraki denemelerde 5 puan. Temel görevlerden en fazla 150 puan toplanır. İpucu almak puanını düşürmez.</p>
+    <p class="note"><b>Günlük ve envanter:</b> Bulduğun mektupları, ipuçlarını ve matematik notlarını günlükten; topladığın nesneleri envanterden inceleyebilirsin.</p>
+    <p class="note"><b>Acele yok:</b> Süre sınırı yok. Oyun her adımda bu cihaza kaydedilir, kaldığın yerden devam edebilirsin.</p>
     <div class="dacts"><button class="btn" id="hOk">Anladım</button></div>
   </div>
 </dialog>
 
-<!-- SETTINGS -->
-<dialog id="setDlg" aria-labelledby="setTitle" style="width:min(94vw,520px)">
+<!-- ÖĞRENME ÇIKTILARI -->
+<dialog id="outDlg" aria-labelledby="outTitle" style="width:min(94vw,640px)">
+  <div class="dpad">
+    <div class="dtop"><h2 id="outTitle">Öğrenme çıktıları</h2><button class="ibtn" id="outX" aria-label="Kapat"></button></div>
+    <p class="small" style="margin-bottom:12px">7. sınıf matematik · Oran ve orantı. Bu macerayı tamamlayan öğrenci:</p>
+    <div id="outBody"></div>
+  </div>
+</dialog>
+
+<!-- BAŞARIMLAR -->
+<dialog id="achDlg" aria-labelledby="achTitle" style="width:min(94vw,680px)">
+  <div class="dpad">
+    <div class="dtop"><h2 id="achTitle">Başarımlar</h2><button class="ibtn" id="achX" aria-label="Kapat"></button></div>
+    <p class="small" id="achNote" style="margin-bottom:12px"></p>
+    <div class="achgrid" id="achBody"></div>
+  </div>
+</dialog>
+
+<!-- AYARLAR -->
+<dialog id="setDlg" aria-labelledby="setTitle" style="width:min(94vw,540px)">
   <div class="dpad">
     <div class="dtop"><h2 id="setTitle">Ayarlar</h2><button class="ibtn" id="setX" aria-label="Kapat"></button></div>
-    <div class="setrow"><div><b id="swSndL">Ses efektleri</b><span>Kısa ve yumuşak sesler. Varsayılan: kapalı.</span></div><button class="sw" id="swSnd" role="switch" aria-checked="false" aria-labelledby="swSndL"></button></div>
-    <div class="setrow"><div><b id="swMotL">Hareketleri azalt</b><span>Animasyonları en aza indirir.</span></div><button class="sw" id="swMot" role="switch" aria-checked="false" aria-labelledby="swMotL"></button></div>
+    <div class="setrow"><div><b id="swMusL">Müzik ve ortam sesi</b><span>Yağmur, oda sesleri ve hafif müzik.</span></div><button class="sw" id="swMus" role="switch" aria-checked="false" aria-labelledby="swMusL"></button></div>
+    <div class="setrow"><div><b id="swSfxL">Ses efektleri</b><span>Kilit, kapı, doğru ve yanlış cevap sesleri.</span></div><button class="sw" id="swSfx" role="switch" aria-checked="false" aria-labelledby="swSfxL"></button></div>
+    <div class="setrow"><div><label for="volRange"><b>Ses seviyesi</b></label><span id="volTxt"></span></div><input type="range" id="volRange" min="0" max="100" step="5"></div>
+    <div class="setrow" id="ttsRow"><div><b id="swTtsL">Metinleri seslendir</b><span>Hikâye metinlerini cihazının sesiyle okur.</span></div><button class="sw" id="swTts" role="switch" aria-checked="false" aria-labelledby="swTtsL"></button></div>
+    <div class="setrow"><div><b id="swMotL">Hareketleri azalt</b><span>Yağmur, daktilo ve geçiş animasyonlarını kapatır.</span></div><button class="sw" id="swMot" role="switch" aria-checked="false" aria-labelledby="swMotL"></button></div>
     <div class="dacts"><button class="btn soft" id="setRestart"></button><button class="btn" id="setOk">Tamam</button></div>
   </div>
 </dialog>
 
-<!-- CONFIRM -->
+<!-- OYUNCU ADI -->
+<dialog id="nameDlg" aria-labelledby="nameTitle" style="width:min(94vw,520px)">
+  <form class="dpad" id="nameForm" novalidate>
+    <h2 id="nameTitle" style="font-size:clamp(24px,3vw,30px);margin-bottom:10px">Her gizemin bir dedektife ihtiyacı vardır.</h2>
+    <p style="margin-bottom:14px">Bu maceraya başlamadan önce sana nasıl hitap etmemizi istersin?</p>
+    <label class="anslbl" for="nameIn">Adın ya da takma adın</label>
+    <input class="ans" id="nameIn" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Dedektif">
+    <p class="small" style="margin:8px 0 6px">Adın yalnızca bu cihazda saklanır. Boş bırakırsan sana “Dedektif” deriz.</p>
+    <div class="setrow"><div><b id="swSnd0L">Ses ve müzik</b><span>Yağmur, ortam sesleri ve efektler. Sonradan Ayarlar’dan değiştirebilirsin.</span></div><button type="button" class="sw" id="swSnd0" role="switch" aria-checked="false" aria-labelledby="swSnd0L"></button></div>
+    <div class="dacts"><button class="btn big" id="nameGo" type="submit"></button><button class="btn soft" id="nameNo" type="button">Vazgeç</button></div>
+  </form>
+</dialog>
+
+<!-- ONAY -->
 <dialog id="confDlg" aria-labelledby="confTitle" style="width:min(94vw,460px)">
   <div class="dpad">
-    <h2 id="confTitle" style="font-size:26px;margin-bottom:10px">Yeni oyun başlasın mı?</h2>
-    <p>Kayıtlı oyunun, puanın ve anahtarların sıfırlanacak.</p>
-    <div class="dacts"><button class="btn" id="confYes">Evet, yeni oyun</button><button class="btn soft" id="confNo">Vazgeç</button></div>
+    <h2 id="confTitle" style="font-size:26px;margin-bottom:10px">Yeni macera başlasın mı?</h2>
+    <p>Kayıtlı oyunun, puanın ve anahtarların sıfırlanacak. Kazandığın başarımlar silinmez.</p>
+    <div class="dacts"><button class="btn" id="confYes">Evet, yeni macera</button><button class="btn soft" id="confNo">Vazgeç</button></div>
   </div>
 </dialog>
 
 <script src="js/art.js"></script>
-<script src="js/questions.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/story.js"></script>
+<script src="js/art-story.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/managers.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

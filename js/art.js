@@ -144,7 +144,8 @@ const SKY_DEFS=`<defs>
 <radialGradient id="gGlow"><stop offset="0" stop-color="#FFE7A6" stop-opacity=".8"/><stop offset="1" stop-color="#FFE7A6" stop-opacity="0"/></radialGradient>
 <linearGradient id="gOven" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD779"/><stop offset="1" stop-color="#F6A54B"/></linearGradient>
 <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDE7FB"/><stop offset="1" stop-color="#8DBFEA"/></linearGradient>
-<linearGradient id="gSkyWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D3F6"/><stop offset="1" stop-color="#E3F1FD"/></linearGradient>
+<linearGradient id="gSkyWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3F6B"/><stop offset="1" stop-color="#7285B5"/></linearGradient>
+<linearGradient id="gMoon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D6F2" stop-opacity=".7"/><stop offset="1" stop-color="#C9D6F2" stop-opacity="0"/></linearGradient>
 <linearGradient id="gSunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset="1" stop-color="#F9C2A8"/></linearGradient>
 <linearGradient id="gSideL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#29364A" stop-opacity=".08"/><stop offset="1" stop-color="#29364A" stop-opacity="0"/></linearGradient>
 <linearGradient id="gSideR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#29364A" stop-opacity=".08"/><stop offset="1" stop-color="#29364A" stop-opacity="0"/></linearGradient>
@@ -175,8 +176,7 @@ function shell(t){
 <path d="M150 60V470M1050 60V470M150 470H1050M150 60H1050" stroke="#29364A" stroke-opacity=".07" stroke-width="2"/>`;
 }
 let wid=0;
-const cloudsIn=(x,y,w,h)=>`<ellipse cx="${x+w*.32}" cy="${y+h*.28}" rx="${w*.17}" ry="${h*.055}" fill="#fff"/><ellipse cx="${x+w*.4}" cy="${y+h*.24}" rx="${w*.1}" ry="${h*.06}" fill="#fff"/><ellipse cx="${x+w*.74}" cy="${y+h*.5}" rx="${w*.12}" ry="${h*.035}" fill="#fff" opacity=".85"/><path d="M${x} ${y+h*.82}q${w*.25} ${-h*.12} ${w*.5} ${-h*.04}t${w*.6} ${-h*.02}V${y+h}H${x}z" fill="#BCE7D5"/><circle cx="${x+w*.8}" cy="${y+h*.74}" r="${w*.07}" fill="#8FCDB3"/>`;
-const sunset=(x,y,w,h)=>`<circle cx="${x+w*.62}" cy="${y+h*.6}" r="${w*.15}" fill="#FFF1C6"/><ellipse cx="${x+w*.3}" cy="${y+h*.3}" rx="${w*.16}" ry="${h*.04}" fill="#FCE4DF"/><path d="M${x} ${y+h*.78}q${w*.3} ${-h*.14} ${w*.55} ${-h*.03}t${w*.6} 0V${y+h}H${x}z" fill="#C9B8EE"/><path d="M${x} ${y+h*.88}q${w*.4} ${-h*.1} ${w*.8} 0t${w*.4} 0V${y+h}H${x}z" fill="#A8D3CC"/>`;
+const cloudsIn=(x,y,w,h)=>`<circle cx="${x+w*.74}" cy="${y+h*.26}" r="${w*.09}" fill="#E9EEF8" opacity=".9"/><ellipse cx="${x+w*.3}" cy="${y+h*.3}" rx="${w*.2}" ry="${h*.06}" fill="#6F82AE"/><ellipse cx="${x+w*.62}" cy="${y+h*.2}" rx="${w*.16}" ry="${h*.05}" fill="#7A8DB8"/><path d="M${x} ${y+h*.8}q${w*.25} ${-h*.12} ${w*.5} ${-h*.04}t${w*.6} ${-h*.02}V${y+h}H${x}z" fill="#27485C"/><g stroke="#C9D6F2" stroke-width="1.6" stroke-linecap="round" opacity=".55">${[.12,.3,.46,.62,.8,.94].map((u,i)=>`<path d="M${x+w*u} ${y+h*(.42+(i%3)*.1)}l-5 14"/>`).join('')}</g>`;
 function win(x,y,w,h,o={}){const id='cw'+(++wid);
   return `<rect x="${x+6}" y="${y+8}" width="${w}" height="${h}" rx="10" fill="#29364A" opacity=".06"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#FFFDF7"/>
 <clipPath id="${id}"><rect x="${x+10}" y="${y+10}" width="${w-20}" height="${h-20}" rx="5"/></clipPath>
@@ -240,7 +240,7 @@ function sLiving(){
 function sStudy(){
   let s=shell({ceil:'#FFFDF7',floor:'#ECD8B6',floorDeco:planks('#DDC39B',10),side:'#DDD4F7',wall:'#ECE6FB',base:'#CFC3EF',
     wallDeco:`<rect x="150" y="378" width="900" height="80" fill="#D6ECE7"/><rect x="150" y="372" width="900" height="8" fill="#FFFDF7"/>`});
-  s+=win(165,92,155,185,{sky:'url(#gSunset)',view:sunset})+herb(290,274,'#D9CEF5');
+  s+=win(165,92,155,185)+herb(290,274,'#D9CEF5');
   s+=`<rect x="470" y="98" width="142" height="104" rx="8" fill="#C99D6A"/><rect x="477" y="105" width="128" height="90" rx="4" fill="#EACB9E"/>
 <rect x="486" y="114" width="34" height="30" rx="2" fill="#FFF2CD" transform="rotate(-6 503 129)"/><rect x="528" y="110" width="36" height="34" rx="2" fill="#DCF5E6" transform="rotate(4 546 127)"/><rect x="570" y="120" width="28" height="28" rx="2" fill="#FCE4DF" transform="rotate(-3 584 134)"/>
 <rect x="500" y="152" width="44" height="34" fill="#fff" transform="rotate(3 522 169)"/><rect x="504" y="156" width="36" height="22" fill="#BBDCF8" transform="rotate(3 522 167)"/>
@@ -266,9 +266,9 @@ function sDoor(){
   s+=shd(276,470,100,8)+`<rect x="196" y="412" width="164" height="14" rx="4" fill="#E3BF8D"/><rect x="202" y="398" width="152" height="16" rx="8" fill="#BCE7D5"/><rect x="206" y="426" width="10" height="44" fill="#C99D6A"/><rect x="340" y="426" width="10" height="44" fill="#C99D6A"/>`;
   s+=`<path d="M482 470V222a118 118 0 0 1 236 0V470z" fill="#E3BF8D"/><path d="M482 470V222a118 118 0 0 1 236 0" fill="none" stroke="#D2AD7B" stroke-width="4"/>
 <clipPath id="dclip"><path d="M502 470V222a98 98 0 0 1 196 0V470z"/></clipPath>
-<g clip-path="url(#dclip)"><rect x="500" y="100" width="200" height="372" fill="url(#gSkyWin)"/><circle cx="652" cy="196" r="26" fill="#FFF1C6"/><path d="M500 360q60-30 110-10t100-10V472H500z" fill="#BCE7D5"/><path d="M500 410q80-20 200 0V472H500z" fill="#8FCDB3"/><polygon points="562,472 640,472 612,384 600,384" fill="#FFF6E4"/><rect x="528" y="322" width="8" height="40" fill="#B98B63"/><circle cx="532" cy="312" r="22" fill="#7DBFA4"/><circle cx="672" cy="432" r="5" fill="#F5AE99"/><circle cx="530" cy="444" r="5" fill="#FFD779"/><circle cx="684" cy="452" r="5" fill="#D9CEF5"/></g>
-<polygon class="door-light" points="502,470 698,470 860,700 340,700" fill="url(#gLight)"/>
-<rect x="508" y="466" width="184" height="4" rx="2" fill="#FFE9A8"/><ellipse cx="600" cy="482" rx="130" ry="14" fill="url(#gGlow)"/>
+<g clip-path="url(#dclip)"><rect x="500" y="100" width="200" height="372" fill="url(#gSkyWin)"/><circle cx="652" cy="196" r="22" fill="#E9EEF8"/><path d="M500 360q60-30 110-10t100-10V472H500z" fill="#2B4A5E"/><path d="M500 410q80-20 200 0V472H500z" fill="#234A55"/><polygon points="562,472 640,472 612,384 600,384" fill="#8E9BB0"/><rect x="528" y="322" width="8" height="40" fill="#5E4A3C"/><circle cx="532" cy="312" r="22" fill="#2D6762"/><g stroke="#C9D6F2" stroke-width="1.8" stroke-linecap="round" opacity=".6"><path d="M560 250l-5 16M610 300l-5 16M660 270l-5 16M585 350l-5 16M640 380l-5 16"/></g></g>
+<polygon class="door-light" points="502,470 698,470 860,700 340,700" fill="url(#gMoon)"/>
+<rect x="508" y="466" width="184" height="4" rx="2" fill="#8FA6D6"/>
 <g class="door-leaf"><path d="M502 470V222a98 98 0 0 1 196 0V470z" fill="#397F76"/><path d="M502 470V222a98 98 0 0 1 196 0V470z" fill="none" stroke="#2C665E" stroke-width="4"/>
 <circle cx="600" cy="210" r="34" fill="url(#gSkyWin)" stroke="#2C665E" stroke-width="5"/><path d="M600 176v68M566 210h68" stroke="#2C665E" stroke-width="4"/>
 <rect x="522" y="380" width="70" height="78" rx="8" fill="#44897F"/><rect x="608" y="380" width="70" height="78" rx="8" fill="#44897F"/>
@@ -280,43 +280,3 @@ ${[0,1,2].map(k=>{const x=548+k*52;return `<g class="kslot" id="ks${k}"><rect x=
   return s;
 }
 const DOORBOX={x:482,y:104,w:236,h:366};
-
-/* ---------- menu / result landscape ---------- */
-function land(open){
-  const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><ellipse cx="0" cy="0" rx="64" ry="20"/><circle cx="-24" cy="-10" r="24"/><circle cx="12" cy="-20" r="30"/><circle cx="42" cy="-6" r="20"/></g>`;
-  const tree=(x,y,s,c1='#8FCDB3',c2='#7DBFA4')=>`<g transform="translate(${x} ${y}) scale(${s})">${shd(0,0,50,9)}<rect x="-8" y="-74" width="16" height="74" rx="4" fill="#B98B63"/><circle cx="0" cy="-108" r="54" fill="${c1}"/><circle cx="-28" cy="-88" r="34" fill="${c2}"/><circle cx="26" cy="-130" r="22" fill="#A9DCC6"/></g>`;
-  const bush=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-24" cy="-14" r="22" fill="#7DBFA4"/><circle cx="6" cy="-22" r="28" fill="#8FCDB3"/><circle cx="34" cy="-12" r="20" fill="#7DBFA4"/><circle cx="-6" cy="-30" r="5" fill="#F5AE99"/><circle cx="20" cy="-22" r="5" fill="#FFD779"/><circle cx="-26" cy="-22" r="4.5" fill="#D9CEF5"/></g>`;
-  const hwin=(x,y,w,h)=>`<rect x="${x-7}" y="${y-7}" width="${w+14}" height="${h+14}" rx="10" fill="#FFFDF7"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#gSkyWin)"/><path d="M${x} ${y}h${w*.26}c-6 ${h*.4}-2 ${h*.7} 0 ${h}H${x}z" fill="#F7BFA0"/><path d="M${x+w} ${y}h${-w*.26}c6 ${h*.4} 2 ${h*.7} 0 ${h}H${x+w}z" fill="#F7BFA0"/><path d="M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}" stroke="#FFFDF7" stroke-width="6"/><path d="M${x-4} ${y+h+4}c10-14 30-14 40-4M${x+w*.5} ${y+h+2}c10-12 30-12 40 0" stroke="#5FAE8F" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="${x+6}" cy="${y+h+4}" r="9" fill="#F5AE99"/><circle cx="${x+w*.35}" cy="${y+h}" r="9" fill="#FFD779"/><circle cx="${x+w*.65}" cy="${y+h+2}" r="9" fill="#D9CEF5"/><circle cx="${x+w-6}" cy="${y+h}" r="9" fill="#F5AE99"/><rect x="${x-14}" y="${y+h+8}" width="${w+28}" height="18" rx="6" fill="#E3BF8D"/>`;
-  const picket=x=>`<path d="M${x} 944v-60l9-10 9 10v60z" fill="#FFFDF7"/>`;
-  let s=`<rect width="1600" height="1000" fill="url(#gSkyMenu)"/><circle cx="1420" cy="170" r="104" fill="#FFD779" opacity=".22"/><circle cx="1420" cy="170" r="56" fill="#FFD779"/>`;
-  s+=cloud(300,170,1.1)+cloud(760,110,.8)+cloud(1160,200,.95)+cloud(1520,330,.7)+cloud(520,330,.6);
-  s+=`<path d="M0 640C200 560 380 600 560 580S900 520 1100 560 1400 520 1600 560V1000H0z" fill="#D6F0E3"/>`;
-  s+=tree(240,640,.55,'#A9DCC6','#9BD2BA')+tree(1530,600,.6,'#A9DCC6','#9BD2BA');
-  s+=`<path d="M0 760C240 690 460 720 700 700S1150 660 1600 700V1000H0z" fill="#BCE7D5"/><path d="M0 862C300 832 600 852 900 842S1400 832 1600 846V1000H0z" fill="#A9DCC6"/>`;
-  s+=tree(760,880,1.2);
-  s+=`<rect x="1226" y="292" width="42" height="96" fill="#E8917A"/><rect x="1218" y="282" width="58" height="16" rx="5" fill="#FFFDF7"/>
-<polygon points="1330,474 1428,444 1428,836 1330,864" fill="#EDB9A6"/><rect x="888" y="474" width="442" height="390" fill="#F8CDBC"/>
-<rect x="888" y="664" width="442" height="12" fill="#FFFDF7" opacity=".85"/><polygon points="1330,664 1428,636 1428,648 1330,676" fill="#FFFDF7" opacity=".6"/>
-<polygon points="1108,282 1206,254 1454,452 1360,484" fill="#2C665E"/><polygon points="858,484 1108,282 1360,484" fill="#397F76"/>
-<path d="M858 484 1108 282 1360 484" stroke="#FFFDF7" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1108" cy="410" r="34" fill="#FFFDF7"/><circle cx="1108" cy="410" r="26" fill="#FFE9A8"/><path d="M1108 384v52M1082 410h52" stroke="#FFFDF7" stroke-width="5"/>`;
-  s+=hwin(930,530,110,100)+hwin(1178,530,110,100)+hwin(930,720,120,96);
-  s+=`<path d="M1140 864V742a60 60 0 0 1 120 0V864" stroke="#FFFDF7" stroke-width="10" fill="none"/>`;
-  s+=open?`<path d="M1150 864V742a50 50 0 0 1 100 0V864z" fill="#FFE9A8"/><polygon points="1150,864 1174,850 1174,708 1150,694" fill="#2C665E"/><polygon points="1150,880 1250,880 1360,1000 1040,1000" fill="url(#gLight)"/>`
-    :`<path d="M1150 864V742a50 50 0 0 1 100 0V864z" fill="#397F76"/><circle cx="1200" cy="742" r="20" fill="url(#gSkyWin)" stroke="#2C665E" stroke-width="4"/><rect x="1164" y="780" width="30" height="66" rx="5" fill="#44897F"/><rect x="1206" y="780" width="30" height="66" rx="5" fill="#44897F"/><circle cx="1234" cy="812" r="6" fill="#FFD779"/>`;
-  s+=`<ellipse cx="1124" cy="760" rx="32" ry="28" fill="url(#gGlow)"/><rect x="1116" y="748" width="16" height="22" rx="4" fill="#FFD779"/>
-<rect x="880" y="856" width="458" height="16" rx="4" fill="#E6E0D2"/><polygon points="1338,856 1436,830 1436,842 1338,872" fill="#D8D0BF"/>
-<rect x="1136" y="868" width="128" height="12" rx="3" fill="#ECE6D8"/><rect x="1126" y="878" width="148" height="12" rx="3" fill="#E6E0D2"/>`;
-  if(!open)s+=`<polygon points="1150,890 1250,890 1340,1000 1060,1000" fill="#FFF6E4"/>`;
-  s+=bush(930,874,1.1)+bush(1062,876,.9)+bush(1318,876,1);
-  s+=`<rect x="696" y="896" width="174" height="8" rx="3" fill="#EFE7D6"/><rect x="696" y="922" width="174" height="8" rx="3" fill="#EFE7D6"/>`;
-  for(let x=700;x<870;x+=26)s+=picket(x);
-  s+=`<rect x="1356" y="896" width="250" height="8" rx="3" fill="#EFE7D6"/><rect x="1356" y="922" width="250" height="8" rx="3" fill="#EFE7D6"/>`;
-  for(let x=1360;x<1600;x+=26)s+=picket(x);
-  s+=`<rect x="1462" y="900" width="8" height="64" fill="#B98B63"/><rect x="1440" y="872" width="52" height="32" rx="14" fill="#F5AE99"/><rect x="1486" y="860" width="5" height="22" fill="#E8705A"/>`;
-  s+=shd(640,972,90,10)+`<g transform="translate(620 930) rotate(-35)"><rect x="40" y="-10" width="92" height="20" rx="10" fill="#E2B04E"/><circle r="46" fill="#DDF0FC" opacity=".9"/><circle r="46" fill="none" stroke="#5D6F8C" stroke-width="12"/><path d="M-26-14a30 30 0 0 1 18-16" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
-  s+=`<use href="#k-gold" x="1250" y="940" width="110" height="55" transform="rotate(-12 1305 967)"/>`;
-  [[560,980,'#F5AE99'],[980,960,'#FFD779'],[1010,985,'#D9CEF5'],[1540,980,'#F5AE99'],[1400,975,'#FFD779'],[860,975,'#D9CEF5']].forEach(([x,y,c])=>{s+=`<path d="M${x} ${y}v-16" stroke="#5FAE8F" stroke-width="3"/><circle cx="${x}" cy="${y-18}" r="7" fill="${c}"/>`});
-  return s;
-}
-
